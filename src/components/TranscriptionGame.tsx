@@ -41,6 +41,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
   useGameKeyboardShortcuts({
     togglePlay,
     handleRewind,
+    toggleShowAnswer,
   });
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

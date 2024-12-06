@@ -1,4 +1,5 @@
 import { Eye, RotateCcw, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { TooltipRoot, TooltipTrigger, TooltipContent } from '../ui/Tooltip';
 import { useState } from 'react';
 
 interface ActionButtonsProps {
@@ -37,13 +38,20 @@ export const ActionButtons = ({
   return (
     <div className="flex justify-between items-center w-full">
       <div className="flex gap-4">
-        <button
-          onClick={onShowAnswer}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors"
-        >
-          <Eye size={18} />
-          <span>{showAnswer ? 'Hide' : 'Show'} Answer</span>
-        </button>
+        <TooltipRoot>
+          <TooltipTrigger asChild>
+            <button
+              onClick={onShowAnswer}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors"
+            >
+              <Eye size={18} />
+              <span>{showAnswer ? 'Hide' : 'Show'} Answer</span>
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Show/Hide Answer (Ctrl + Shift + A)</p>
+          </TooltipContent>
+        </TooltipRoot>
 
         <button
           onClick={onReset}
