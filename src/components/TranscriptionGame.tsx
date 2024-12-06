@@ -201,9 +201,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
     <TooltipProvider>
       <div className="max-w-2xl mx-auto p-6 space-y-8">
         <div className="flex flex-col items-center space-y-6">
-          <div className="text-2xl font-semibold text-center">
-            {currentTranscription.title}
-          </div>
+          
           
           <audio
             ref={audioRef}
@@ -240,6 +238,10 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
                 <span>Auto-pause</span>
               </div>
             </div>
+          </div>
+
+          <div className="text-2xl font-semibold text-center">
+            {currentTranscription.title}
           </div>
 
           {/* Time controls */}
@@ -291,6 +293,8 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               </div>
             </div>
           </div>
+
+        
 
           {/* Transcription area */}
           <div className="w-full space-y-4">
