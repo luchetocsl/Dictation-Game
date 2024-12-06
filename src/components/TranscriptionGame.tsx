@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { TooltipProvider, TooltipRoot, TooltipTrigger, TooltipContent } from './ui/Tooltip';
+import { Switch } from './ui/Switch';
 import { 
   Play, 
   Pause, 
@@ -11,7 +12,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  RefreshCcw
+  RefreshCcw,
+  Pause as PauseIcon
 } from 'lucide-react';
 
 interface Transcription {
@@ -28,15 +30,23 @@ interface TranscriptionGameProps {
 
 export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [userInput, setUserInput] = useState('');
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [playbackRate, setPlaybackRate] = useState(1);
+  const [playbackRate, setPlaybackRate] = useState(0.75);
+  const [autoPause, setAutoPause] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const autoPauseTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const currentTranscription = transcriptions[currentIndex];
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -66,15 +76,15 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
       }
       // Shift + Right Arrow - Forward 5s
       else if (e.shiftKey && e.key === 'ArrowRight') {
-        handleForward(5);
+        handleRewind(5);
       }
       // Alt + Left Arrow - Rewind 2s
       else if (e.altKey && e.key === 'ArrowLeft') {
         handleRewind(2);
       }
-      // Alt + Right Arrow - Forward 2s
+      // Alt + Right Arrow - Rewind 2s
       else if (e.altKey && e.key === 'ArrowRight') {
-        handleForward(2);
+        handleRewind(2);
       }
       // Ctrl/Cmd + Enter - Check Answer
       else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -98,6 +108,31 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showAnswer, playbackRate]); // Add dependencies as needed
 
+  useEffect(() => {
+    if (isPlaying && autoPause) {
+      // Clear any existing timeout
+      if (autoPauseTimeoutRef.current) {
+        clearTimeout(autoPauseTimeoutRef.current);
+      }
+      // Set new timeout for 2 seconds
+      autoPauseTimeoutRef.current = setTimeout(() => {
+        setIsPlaying(false);
+        if (audioRef.current) {
+          audioRef.current.pause();
+        }
+      }, 2000);
+    } else if (!isPlaying && autoPauseTimeoutRef.current) {
+      // Clear timeout when paused
+      clearTimeout(autoPauseTimeoutRef.current);
+    }
+
+    return () => {
+      if (autoPauseTimeoutRef.current) {
+        clearTimeout(autoPauseTimeoutRef.current);
+      }
+    };
+  }, [isPlaying, autoPause]);
+
   const handlePlay = () => {
     if (audioRef.current) {
       if (isPlaying) {
@@ -116,12 +151,6 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
     }
     setPlaybackRate(newRate);
   };
-
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.playbackRate = playbackRate;
-    }
-  }, [playbackRate]);
 
   const handleRewind = (seconds: number) => {
     if (audioRef.current) {
@@ -189,7 +218,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               <TooltipTrigger asChild>
                 <button
                   onClick={handlePlay}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary-foreground hover:text-primary transition-colors"
                 >
                   {isPlaying ? <Pause size={18} /> : <Play size={18} />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -200,40 +229,27 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               </TooltipContent>
             </TooltipRoot>
 
-            <div className="flex items-center gap-2 px-3 py-2 bg-secondary/50 rounded-md">
-              <Timer size={18} className="text-secondary-foreground" />
-              <span 
-                onClick={toggleSpeed}
-                className="text-secondary-foreground cursor-pointer hover:text-primary-foreground"
-              >
-                {playbackRate === 1 ? '1x' : playbackRate === 0.75 ? '0.75x' : '0.5x'}
-              </span>
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={autoPause}
+                onCheckedChange={setAutoPause}
+                className="data-[state=checked]:bg-primary"
+              />
+              <div className="flex items-center gap-1 text-sm text-secondary-foreground">
+                <PauseIcon size={14} />
+                <span>Auto-pause</span>
+              </div>
             </div>
           </div>
 
           {/* Time controls */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex gap-2">
               <TooltipRoot>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => handleRewind(10)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
-                  >
-                    <RotateCcw size={18} />
-                    <span>10s</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Rewind 10 seconds</p>
-                </TooltipContent>
-              </TooltipRoot>
-
-              <TooltipRoot>
-                <TooltipTrigger asChild>
-                  <button
                     onClick={() => handleRewind(5)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
                   >
                     <RotateCcw size={18} />
                     <span>5s</span>
@@ -248,7 +264,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
                 <TooltipTrigger asChild>
                   <button
                     onClick={() => handleRewind(2)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
                   >
                     <RotateCcw size={18} />
                     <span>2s</span>
@@ -260,64 +276,22 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               </TooltipRoot>
             </div>
 
-            <div className="flex gap-2">
-              <TooltipRoot>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => handleForward(2)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
-                  >
-                    <FastForward size={18} />
-                    <span>2s</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Forward 2 seconds (Alt + →)</p>
-                </TooltipContent>
-              </TooltipRoot>
-
-              <TooltipRoot>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => handleForward(5)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
-                  >
-                    <FastForward size={18} />
-                    <span>5s</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Forward 5 seconds (Shift + →)</p>
-                </TooltipContent>
-              </TooltipRoot>
+            <div className="flex items-center gap-2">
+              <div className="text-sm text-secondary-foreground mr-2">Playback Speed:</div>
+              <div className="flex items-center gap-2 px-3 py-2 bg-secondary/50 rounded-md hover:bg-secondary-foreground/10 transition-colors cursor-pointer group">
+                <Timer size={18} className="text-secondary-foreground group-hover:text-primary" />
+                <span 
+                  onClick={toggleSpeed}
+                  className="text-secondary-foreground group-hover:text-primary transition-colors"
+                >
+                  {playbackRate === 1 ? '1x' : playbackRate === 0.75 ? '0.75x' : '0.5x'}
+                </span>
+              </div>
             </div>
           </div>
 
           {/* Transcription area */}
           <div className="w-full space-y-4">
-            <div className="flex justify-end">
-              <TooltipRoot>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setShowAnswer(!showAnswer)}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
-                  >
-                    {showAnswer ? <EyeOff size={18} /> : <Eye size={18} />}
-                    <span>{showAnswer ? 'Hide Answer' : 'Show Answer'}</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Show/Hide Answer (Alt + A)</p>
-                </TooltipContent>
-              </TooltipRoot>
-            </div>
-
-            {showAnswer && (
-              <div className="w-full p-4 bg-muted rounded-md">
-                <p className="text-sm">{currentTranscription.text}</p>
-              </div>
-            )}
-
             <textarea
               ref={textareaRef}
               value={userInput}
@@ -326,20 +300,20 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               className="w-full h-32 p-3 border rounded-md bg-background"
             />
 
-            <div className="flex justify-between gap-4">
+            <div className="flex justify-between items-center gap-4">
               <div className="flex gap-2">
                 <TooltipRoot>
                   <TooltipTrigger asChild>
                     <button
-                      onClick={checkTranscription}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
+                      onClick={() => setShowAnswer(!showAnswer)}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
                     >
-                      <Check size={18} />
-                      <span>Check Answer</span>
+                      {showAnswer ? <EyeOff size={18} /> : <Eye size={18} />}
+                      <span>{showAnswer ? 'Hide Answer' : 'Show Answer'}</span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>Check Answer (Ctrl/Cmd + Enter)</p>
+                    <p>Show/Hide Answer (Alt + A)</p>
                   </TooltipContent>
                 </TooltipRoot>
 
@@ -347,7 +321,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
                   <TooltipTrigger asChild>
                     <button
                       onClick={resetGame}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
                     >
                       <RefreshCcw size={18} />
                       <span>Reset</span>
@@ -360,18 +334,25 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               </div>
 
               <div className="flex gap-2">
-                <button
-                  onClick={handlePrevious}
-                  disabled={currentIndex === 0}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 disabled:opacity-50"
-                >
-                  <ArrowLeft size={18} />
-                  <span>Previous</span>
-                </button>
+                <TooltipRoot>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={checkTranscription}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
+                    >
+                      <Check size={18} />
+                      <span>Check Answer</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Check Answer (Ctrl/Cmd + Enter)</p>
+                  </TooltipContent>
+                </TooltipRoot>
+
                 <button
                   onClick={handleNext}
                   disabled={currentIndex === transcriptions.length - 1}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors disabled:opacity-50 disabled:hover:bg-secondary disabled:hover:text-secondary-foreground"
                 >
                   <span>Next</span>
                   <ArrowRight size={18} />
@@ -379,6 +360,12 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
               </div>
             </div>
           </div>
+
+          {showAnswer && (
+            <div className="w-full p-4 bg-muted rounded-md">
+              <p className="text-sm">{currentTranscription.text}</p>
+            </div>
+          )}
 
           {isCorrect !== null && (
             <div
