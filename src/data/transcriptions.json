@@ -4,7 +4,70 @@
       "id": 1,
       "audioPath": "/assets/text1.mp3",
       "text": "Marie décide de passer son week-end à la campagne pour échapper au stress de la ville. Elle loue une petite maison entourée de champs de lavande et de vergers. Le matin, elle se réveille au chant des oiseaux et profite d'un café sur la terrasse ensoleillée. L'après-midi, elle fait de longues promenades à pied ou à vélo, découvrant des paysages pittoresques et des villages charmants. Le soir, elle prépare un dîner avec des produits locaux et admire le coucher de soleil. Cette escapade lui permet de se ressourcer et de retrouver une tranquillité qu'elle apprécie particulièrement.",
-      "title": "Weekend à la campagne",
+      "title": "Une Journée à la Campagne",
+      "language": "fr"
+    },
+    {
+      "id": 2,
+      "audioPath": "/assets/text2.mp3",
+      "text": "L'éducation joue un rôle crucial dans le développement personnel et professionnel des individus. Elle permet non seulement d'acquérir des connaissances et des compétences, mais aussi de développer la pensée critique et la créativité. Dans un monde en constante évolution, une bonne éducation est essentielle pour s'adapter aux nouvelles technologies et aux changements sociaux. De plus, l'éducation favorise l'égalité des chances et contribue à réduire les inégalités économiques et sociales. Investir dans l'éducation, c'est investir dans l'avenir de la société.",
+      "title": "L'Importance de l'Éducation",
+      "language": "fr"
+    },
+    {
+      "id": 3,
+      "audioPath": "/assets/text3.mp3",
+      "text": "Avec l'avènement des technologies numériques, le télétravail est devenu une pratique courante dans de nombreuses entreprises. Bien qu'il offre une flexibilité appréciable et réduit les déplacements, il présente également des défis. La séparation entre vie professionnelle et vie personnelle peut devenir floue, entraînant un risque de surcharge de travail. De plus, le manque d'interactions sociales peut affecter la cohésion d'équipe et le moral des employés. Pour réussir le télétravail, il est essentiel de mettre en place des routines efficaces et de favoriser la communication entre collègues.",
+      "title": "Les Défis du Télétravail",
+      "language": "fr"
+    },
+    {
+      "id": 4,
+      "audioPath": "/assets/text4.mp3",
+      "text": "La protection de l'environnement est devenue une priorité mondiale face aux menaces du changement climatique, de la pollution et de la perte de biodiversité. Les gouvernements, les entreprises et les individus doivent prendre des mesures concrètes pour réduire leur empreinte écologique. Cela inclut l'adoption de sources d'énergie renouvelable, la réduction des déchets, le recyclage et la promotion de pratiques durables. Sensibiliser le public à l'importance de la préservation de la nature est également crucial pour encourager des comportements responsables et respectueux de l'environnement.",
+      "title": "La Protection de l'Environnement",
+      "language": "fr"
+    },
+    {
+      "id": 5,
+      "audioPath": "/assets/text5.mp3",
+      "text": "Voyager en train à travers la France offre une expérience riche et diversifiée. Du glamour de la Côte d'Azur aux paysages alpins majestueux, chaque région a son propre charme. Les trains à grande vitesse, comme le TGV, permettent de se déplacer rapidement entre les grandes villes, tandis que les trains régionaux offrent une immersion dans la vie locale. En plus de la commodité, voyager en train est une option écologique qui permet de réduire les émissions de carbone. C'est une manière agréable et pittoresque de découvrir la diversité culturelle et géographique du pays.",
+      "title": "Voyage en Train à Travers la France",
+      "language": "fr"
+    },
+    {
+      "id": 6,
+      "audioPath": "/assets/text6.mp3",
+      "text": "Les réseaux sociaux ont profondément transformé la manière dont nous communiquons et interagissons. Ils permettent de rester en contact avec des amis et la famille, de partager des expériences et de s'informer sur l'actualité. Cependant, cette omniprésence présente aussi des inconvénients, tels que la propagation de fausses informations, le cyberharcèlement et la dépendance aux écrans. Il est important de trouver un équilibre entre l'utilisation des réseaux sociaux et les interactions dans la vie réelle pour préserver la santé mentale et le bien-être social.",
+      "title": "L'Influence des Réseaux Sociaux",
+      "language": "fr"
+    },
+    {
+      "id": 7,
+      "audioPath": "/assets/text7.mp3",
+      "text": "La cuisine française est renommée dans le monde entier pour sa diversité et sa sophistication. Des plats traditionnels comme le coq au vin et la ratatouille aux délicieuses pâtisseries telles que les croissants et les éclairs, chaque région apporte ses spécialités uniques. La gastronomie française est inscrite au patrimoine culturel immatériel de l'UNESCO, soulignant son importance historique et culturelle. Apprendre à cuisiner des plats français permet non seulement de savourer des mets délicieux, mais aussi de découvrir les traditions et les savoir-faire qui les accompagnent.",
+      "title": "La Cuisine Française : Un Patrimoine Culturel",
+      "language": "fr"
+    },
+    {
+      "id": 8,
+      "audioPath": "/assets/text8.mp3",
+      "text": "L'intelligence artificielle (IA) révolutionne de nombreux secteurs, de la santé à la finance, en passant par les transports et l'éducation. Grâce à des algorithmes sophistiqués et à l'apprentissage automatique, l'IA peut analyser de vastes ensembles de données, automatiser des tâches complexes et même prendre des décisions autonomes. Cependant, cette avancée technologique soulève également des questions éthiques et sociales, telles que la protection de la vie privée, le chômage technologique et la responsabilité des machines. Il est crucial de développer des cadres réglementaires appropriés pour garantir que l'IA soit utilisée de manière bénéfique et responsable.",
+      "title": "L'Avènement de l'Intelligence Artificielle",
+      "language": "fr"
+    },
+    {
+      "id": 9,
+      "audioPath": "/assets/text9.mp3",
+      "text": "Le tourisme durable vise à minimiser l'impact négatif du tourisme sur l'environnement et les communautés locales tout en maximisant les bénéfices économiques et sociaux. Cela inclut la promotion de pratiques respectueuses de l'environnement, comme l'utilisation de transports écologiques et la réduction des déchets, ainsi que le soutien aux entreprises locales et la préservation des cultures et des traditions. En choisissant des destinations et des activités durables, les voyageurs peuvent contribuer à la protection des écosystèmes et au développement durable des régions qu'ils visitent.",
+      "title": "Le Tourisme Durable",
+      "language": "fr"
+    },
+    {
+      "id": 10,
+      "audioPath": "/assets/text10.mp3",
+      "text": "La lecture est une activité enrichissante qui offre de nombreux avantages. Elle stimule l'imagination, améliore les compétences linguistiques et favorise la réflexion critique. Que ce soit à travers des romans, des essais, des biographies ou des articles, la lecture permet d'explorer de nouveaux horizons, de comprendre différentes perspectives et d'approfondir ses connaissances sur une multitude de sujets. De plus, elle constitue un excellent moyen de détente et de réduction du stress. Intégrer la lecture dans sa routine quotidienne contribue au développement personnel et à l'élargissement de ses horizons intellectuels.",
+      "title": "La Lecture comme Source d'Enrichissement Personnel",
       "language": "fr"
     }
   ]
