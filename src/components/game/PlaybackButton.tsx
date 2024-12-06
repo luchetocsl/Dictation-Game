@@ -17,7 +17,7 @@ export const PlaybackButton = ({ isPlaying, onClick }: PlaybackButtonProps) => (
       </button>
     </TooltipTrigger>
     <TooltipContent>
-      <p>Play/Pause (Ctrl + P)</p>
+      <p>Play/Pause (Shift + Space)</p>
     </TooltipContent>
   </TooltipRoot>
 );

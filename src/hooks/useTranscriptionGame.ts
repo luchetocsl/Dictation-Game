@@ -1,0 +1,154 @@
+import { useState, useRef, useEffect } from 'react';
+
+export type Transcription = {
+  id: number;
+  title: string;
+  audioPath: string;
+  text: string;
+}
+
+export function useTranscriptionGame(transcriptions: Transcription[]) {
+  // State
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(0.75);
+  const [userInput, setUserInput] = useState('');
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [autoPause, setAutoPause] = useState(true);
+  
+  // Refs
+  const audioRef = useRef<HTMLAudioElement>(null);
+  
+  // Current transcription
+  const currentTranscription = transcriptions[currentIndex];
+
+  // Initialize audio playback rate
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
+
+  // Update audio when transcription changes
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.load();
+      setIsPlaying(false);
+    }
+  }, [currentTranscription]);
+
+  // Auto-pause effect
+  useEffect(() => {
+    if (!isPlaying || !autoPause) return;
+
+    const timeout = setTimeout(() => {
+      if (audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [isPlaying, autoPause]);
+
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      // Reset to beginning if ended
+      if (audioRef.current.ended) {
+        audioRef.current.currentTime = 0;
+      }
+      const playPromise = audioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+          console.error("Error playing audio:", error);
+          setIsPlaying(false);
+        });
+      }
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleRewind = (seconds: number) => {
+    if (!audioRef.current) return;
+    audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - seconds);
+  };
+
+  const toggleSpeed = () => {
+    const speeds = [1, 0.75, 0.5];
+    const currentSpeedIndex = speeds.indexOf(playbackRate);
+    const nextIndex = (currentSpeedIndex + 1) % speeds.length;
+    const newSpeed = speeds[nextIndex];
+    
+    setPlaybackRate(newSpeed);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = newSpeed;
+    }
+  };
+
+  const handleReset = () => {
+    setUserInput('');
+    setShowAnswer(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setIsPlaying(false);
+    }
+  };
+
+  const handleCheck = () => {
+    const userAnswer = userInput.trim().toLowerCase();
+    const correctAnswer = currentTranscription.text.trim().toLowerCase();
+    const isCorrect = userAnswer === correctAnswer;
+    console.log('Answer check:', isCorrect);
+    return isCorrect;
+  };
+
+  const toggleShowAnswer = () => {
+    setShowAnswer(!showAnswer);
+  };
+
+  const handleNext = () => {
+    if (currentIndex < transcriptions.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+      handleReset();
+    }
+  };
+
+  const handlePrevious = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+      handleReset();
+    }
+  };
+
+  return {
+    // State
+    currentTranscription,
+    isPlaying,
+    playbackRate,
+    userInput,
+    showAnswer,
+    autoPause,
+    audioRef,
+    currentIndex,
+    totalItems: transcriptions.length,
+    
+    // Setters
+    setUserInput,
+    setAutoPause,
+    
+    // Actions
+    togglePlay,
+    handleRewind,
+    toggleSpeed,
+    handleReset,
+    handleCheck,
+    toggleShowAnswer,
+    handleNext,
+    handlePrevious,
+  };
+}

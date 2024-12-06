@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React from 'react';
 import { TooltipProvider } from './ui/Tooltip';
 
 import { PlaybackButton } from './game/PlaybackButton';
@@ -7,140 +7,41 @@ import { SpeedControl } from './game/SpeedControl';
 import { ActionButtons } from './game/ActionButtons';
 import { TranscriptionArea } from './game/TranscriptionArea';
 import { AutoPauseControl } from './game/AutoPauseControl';
-
-interface Transcription {
-  id: number;
-  title: string;
-  audioPath: string;
-  text: string;
-}
+import type { Transcription } from '../hooks/useTranscriptionGame';
+import { useTranscriptionGame } from '../hooks/useTranscriptionGame';
+import { useGameKeyboardShortcuts } from '../hooks/useGameKeyboardShortcuts';
 
 interface TranscriptionGameProps {
   transcriptions: Transcription[];
 }
 
 export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
-  // State
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [playbackRate, setPlaybackRate] = useState(0.75);
-  const [userInput, setUserInput] = useState('');
-  const [showAnswer, setShowAnswer] = useState(false);
-  const [autoPause, setAutoPause] = useState(true);
-  
-  // Refs
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  
-  // Current transcription
-  const currentTranscription = transcriptions[currentIndex];
+  const {
+    currentTranscription,
+    isPlaying,
+    playbackRate,
+    userInput,
+    showAnswer,
+    autoPause,
+    audioRef,
+    currentIndex,
+    totalItems,
+    setUserInput,
+    setAutoPause,
+    togglePlay,
+    handleRewind,
+    toggleSpeed,
+    handleReset,
+    handleCheck,
+    toggleShowAnswer,
+    handleNext,
+    handlePrevious,
+  } = useTranscriptionGame(transcriptions);
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Prevent default for all our keyboard shortcuts
-      if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
-        e.preventDefault();
-      }
-
-      // Ctrl/Cmd + P - Play/Pause
-      if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
-        togglePlay();
-      }
-      // Shift + Left Arrow - Rewind 5s
-      else if (e.shiftKey && e.key === 'ArrowLeft') {
-        handleRewind(5);
-      }
-      // Alt + Left Arrow - Rewind 2s
-      else if (e.altKey && e.key === 'ArrowLeft') {
-        handleRewind(2);
-      }
-      // Escape - Reset
-      else if (e.key === 'Escape') {
-        handleReset();
-      }
-      // Ctrl/Cmd + Enter - Check Answer
-      else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        handleCheck();
-      }
-      // Alt + A - Show/Hide Answer
-      else if (e.altKey && e.key === 'a') {
-        toggleShowAnswer();
-      }
-      // Alt + S - Toggle Speed
-      else if (e.altKey && e.key === 's') {
-        toggleSpeed();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
-  // Auto-pause effect
-  useEffect(() => {
-    if (isPlaying && autoPause) {
-      const timeout = setTimeout(() => {
-        if (audioRef.current && !audioRef.current.paused) {
-          audioRef.current.pause();
-          setIsPlaying(false);
-        }
-      }, 2000);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [isPlaying, autoPause]);
-
-  // Handlers
-  const togglePlay = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
-    }
-  };
-
-  const handleRewind = (seconds: number) => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - seconds);
-    }
-  };
-
-  const toggleSpeed = () => {
-    const speeds = [1, 0.75, 0.5];
-    const currentIndex = speeds.indexOf(playbackRate);
-    const nextIndex = (currentIndex + 1) % speeds.length;
-    const newSpeed = speeds[nextIndex];
-    
-    setPlaybackRate(newSpeed);
-    if (audioRef.current) {
-      audioRef.current.playbackRate = newSpeed;
-    }
-  };
-
-  const handleReset = () => {
-    setUserInput('');
-    setShowAnswer(false);
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-      audioRef.current.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const handleCheck = () => {
-    // Add your answer checking logic here
-    const userAnswer = userInput.trim().toLowerCase();
-    const correctAnswer = currentTranscription.text.trim().toLowerCase();
-    console.log('Checking answer:', userAnswer === correctAnswer);
-  };
-
-  const toggleShowAnswer = () => {
-    setShowAnswer(!showAnswer);
-  };
+  useGameKeyboardShortcuts({
+    togglePlay,
+    handleRewind,
+  });
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Prevent the textarea from capturing our keyboard shortcuts
@@ -190,11 +91,14 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
 
           {/* Action buttons */}
           <ActionButtons
-            onShowAnswer={toggleShowAnswer}
-            onReset={handleReset}
             onCheck={handleCheck}
+            onReset={handleReset}
+            onShowAnswer={toggleShowAnswer}
+            onPrevious={handlePrevious}
+            onNext={handleNext}
+            showAnswer={showAnswer}
             currentIndex={currentIndex}
-            totalItems={transcriptions.length}
+            totalItems={totalItems}
           />
         </div>
       </div>
