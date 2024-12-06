@@ -6,16 +6,16 @@ interface AutoPauseControlProps {
   onCheckedChange: (checked: boolean) => void;
 }
 
-export const AutoPauseControl = ({ checked, onCheckedChange }: AutoPauseControlProps) => (
-  <div className="flex items-center gap-2">
+export const AutoPauseControl = ({
+  checked,
+  onCheckedChange,
+}: AutoPauseControlProps) => (
+  <div className="flex items-center gap-2 text-sm text-muted-foreground">
     <Switch
       checked={checked}
       onCheckedChange={onCheckedChange}
-      className="data-[state=checked]:bg-primary"
+      aria-label="Toggle auto-pause"
     />
-    <div className="flex items-center gap-1 text-sm text-secondary-foreground">
-      <Pause size={14} />
-      <span>Auto-pause</span>
-    </div>
+    <span>Auto-pause after 2s</span>
   </div>
 );

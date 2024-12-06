@@ -63,7 +63,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
           />
           
           {/* Main controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center gap-4">
             <PlaybackButton isPlaying={isPlaying} onClick={togglePlay} />
             <AutoPauseControl checked={autoPause} onCheckedChange={setAutoPause} />
           </div>
@@ -74,7 +74,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
           </div>
 
           {/* Time and speed controls */}
-          <div className="w-full">
+          <div className="w-full flex justify-center">
             <div className="flex items-center justify-between">
               <TimeControls onRewind={handleRewind} />
               <SpeedControl speed={playbackRate} onToggle={toggleSpeed} />

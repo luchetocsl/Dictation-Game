@@ -10,6 +10,22 @@ export default {
       },
     },
     extend: {
+      keyframes: {
+        wobble: {
+          '0%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.05)' },
+          '100%': { transform: 'scale(1)' }
+        },
+        'wobble-active': {
+          '0%': { transform: 'scale(1)', opacity: '0.3' },
+          '50%': { transform: 'scale(1.2)', opacity: '0.1' },
+          '100%': { transform: 'scale(1)', opacity: '0.3' }
+        }
+      },
+      animation: {
+        'wobble': 'wobble 2s ease-in-out infinite',
+        'wobble-active': 'wobble-active 1s ease-in-out infinite'
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
