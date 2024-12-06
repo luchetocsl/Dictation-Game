@@ -213,7 +213,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
           />
           
           {/* Main playback controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-center gap-4">
             <TooltipRoot>
               <TooltipTrigger asChild>
                 <button
@@ -243,49 +243,51 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
           </div>
 
           {/* Time controls */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex gap-2">
-              <TooltipRoot>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => handleRewind(5)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
-                  >
-                    <RotateCcw size={18} />
-                    <span>5s</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Rewind 5 seconds (Shift + ←)</p>
-                </TooltipContent>
-              </TooltipRoot>
+          <div className="w-full max-w-2xl mx-auto">
+            <div className="flex items-center justify-between">
+              {/* Left side controls */}
+              <div className="flex gap-2">
+                <TooltipRoot>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => handleRewind(5)}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 text-secondary-foreground rounded-md hover:bg-secondary-foreground/10 transition-colors"
+                    >
+                      <RotateCcw size={18} />
+                      <span>5s</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Rewind 5 seconds (Shift + ←)</p>
+                  </TooltipContent>
+                </TooltipRoot>
 
-              <TooltipRoot>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => handleRewind(2)}
-                    className="inline-flex items-center gap-2 px-3 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary-foreground hover:text-secondary transition-colors"
-                  >
-                    <RotateCcw size={18} />
-                    <span>2s</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Rewind 2 seconds (Alt + ←)</p>
-                </TooltipContent>
-              </TooltipRoot>
-            </div>
+                <TooltipRoot>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => handleRewind(2)}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 text-secondary-foreground rounded-md hover:bg-secondary-foreground/10 transition-colors"
+                    >
+                      <RotateCcw size={18} />
+                      <span>2s</span>
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Rewind 2 seconds (Alt + ←)</p>
+                  </TooltipContent>
+                </TooltipRoot>
+              </div>
 
-            <div className="flex items-center gap-2">
-              <div className="text-sm text-secondary-foreground mr-2">Playback Speed:</div>
-              <div className="flex items-center gap-2 px-3 py-2 bg-secondary/50 rounded-md hover:bg-secondary-foreground/10 transition-colors cursor-pointer group">
-                <Timer size={18} className="text-secondary-foreground group-hover:text-primary" />
-                <span 
+              {/* Right side controls */}
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-secondary-foreground">Playback Speed:</span>
+                <div 
                   onClick={toggleSpeed}
-                  className="text-secondary-foreground group-hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-secondary/10 text-secondary-foreground rounded-md hover:bg-secondary-foreground/10 transition-colors cursor-pointer"
                 >
-                  {playbackRate === 1 ? '1x' : playbackRate === 0.75 ? '0.75x' : '0.5x'}
-                </span>
+                  <Timer size={18} />
+                  <span>{playbackRate === 1 ? '1x' : playbackRate === 0.75 ? '0.75x' : '0.5x'}</span>
+                </div>
               </div>
             </div>
           </div>
