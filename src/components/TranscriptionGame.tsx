@@ -7,6 +7,7 @@ import { SpeedControl } from './game/SpeedControl';
 import { ActionButtons } from './game/ActionButtons';
 import { TranscriptionArea } from './game/TranscriptionArea';
 import { AutoPauseControl } from './game/AutoPauseControl';
+import { ProgressBar } from './game/ProgressBar';
 import type { Transcription } from '../hooks/useTranscriptionGame';
 import { useTranscriptionGame } from '../hooks/useTranscriptionGame';
 import { useGameKeyboardShortcuts } from '../hooks/useGameKeyboardShortcuts';
@@ -26,6 +27,9 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
     audioRef,
     currentIndex,
     totalItems,
+    progress,
+    duration,
+    currentTime,
     setUserInput,
     setAutoPause,
     togglePlay,
@@ -53,7 +57,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
 
   return (
     <TooltipProvider>
-      <div className="max-w-2xl mx-auto p-6 space-y-6">
+      <div className="max-w-2xl mx-auto p-6 space-y-8">
         <div className="flex flex-col items-center space-y-6">
           {/* Audio element */}
           <audio
@@ -71,6 +75,15 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
           {/* Title */}
           <div className="text-2xl font-semibold text-center">
             {currentTranscription.title}
+          </div>
+
+          {/* Progress bar */}
+          <div className="w-full max-w-xl mx-auto">
+            <ProgressBar 
+              progress={progress} 
+              duration={duration} 
+              currentTime={currentTime} 
+            />
           </div>
 
           {/* Time and speed controls */}

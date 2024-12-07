@@ -15,6 +15,9 @@ export function useTranscriptionGame(transcriptions: Transcription[]) {
   const [userInput, setUserInput] = useState('');
   const [showAnswer, setShowAnswer] = useState(false);
   const [autoPause, setAutoPause] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
   
   // Refs
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -34,8 +37,36 @@ export function useTranscriptionGame(transcriptions: Transcription[]) {
     if (audioRef.current) {
       audioRef.current.load();
       setIsPlaying(false);
+      setProgress(0);
+      setCurrentTime(0);
+      setDuration(0);
     }
   }, [currentTranscription]);
+
+  // Track audio progress
+  useEffect(() => {
+    if (!audioRef.current) return;
+
+    const audio = audioRef.current;
+
+    const handleTimeUpdate = () => {
+      const progress = (audio.currentTime / audio.duration) * 100;
+      setProgress(progress);
+      setCurrentTime(audio.currentTime);
+    };
+
+    const handleLoadedMetadata = () => {
+      setDuration(audio.duration);
+    };
+
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+
+    return () => {
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+    };
+  }, []);
 
   // Auto-pause effect
   useEffect(() => {
@@ -136,6 +167,9 @@ export function useTranscriptionGame(transcriptions: Transcription[]) {
     audioRef,
     currentIndex,
     totalItems: transcriptions.length,
+    progress,
+    duration,
+    currentTime,
     
     // Setters
     setUserInput,
