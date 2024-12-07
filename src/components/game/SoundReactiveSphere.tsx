@@ -17,22 +17,23 @@ const vertexShader = `
   uniform float time;
   
   float flameWave(vec3 p) {
-    return sin(p.x * 3.0 + time * 1.5) * 
-           cos(p.y * 2.5 + time * 1.2) * 
-           sin(p.z * 2.8 + time * 1.3);
+    return sin(p.x * 2.0 + time * 0.8) * 
+           cos(p.y * 2.0 + time * 0.6) * 
+           sin(p.z * 2.0 + time * 0.7);
   }
   
   void main() {
     vUv = uv;
     vNormal = normalize(normalMatrix * normal);
     
-    float displacement = flameWave(position) * (0.1 + audioLevel * 0.1);
+    // Minimal displacement
+    float displacement = flameWave(position) * (0.02 + audioLevel * 0.03);
     vec3 newPosition = position + normal * displacement;
     
-    float rise = sin(position.y * 4.0 + time * 1.5) * 0.05;
-    newPosition.x += rise * (1.0 + audioLevel * 0.5);
-    newPosition.z += rise * (1.0 + audioLevel * 0.5);
-    newPosition.y += abs(sin(time + position.x)) * 0.02 * audioLevel;
+    // Very subtle rise effect
+    float rise = sin(position.y * 2.0 + time * 0.8) * 0.01;
+    newPosition.x += rise * (1.0 + audioLevel * 0.2);
+    newPosition.z += rise * (1.0 + audioLevel * 0.2);
     
     vPosition = newPosition;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
@@ -49,44 +50,51 @@ const fragmentShader = `
   uniform bool isPlaying;
   
   float noise(vec3 p) {
-    return sin(p.x * 12.0 + time * 1.2) * 
-           sin(p.y * 10.0 + time * 0.8) * 
-           sin(p.z * 8.0 + time * 1.0);
+    return sin(p.x * 8.0 + time * 0.8) * 
+           sin(p.y * 8.0 + time * 0.6) * 
+           sin(p.z * 8.0 + time * 0.7);
   }
   
   void main() {
     vec3 color1 = vec3(0.961, 0.686, 0.098);  // #f5af19 (orange-yellow)
     vec3 color2 = vec3(0.945, 0.153, 0.067);  // #f12711 (red)
     
-    float flame = noise(vPosition * (1.5 + audioLevel * 0.5) + time * 0.5);
+    // Reduced noise influence
+    float flame = noise(vPosition * (1.0 + audioLevel * 0.3) + time * 0.3);
     
+    // Simpler gradient with less variation
     float gradient = (vNormal.y * 0.5 + 0.5) + 
-                    flame * (0.2 + audioLevel * 0.2) +
-                    (vPosition.x * 0.2);
+                    flame * (0.1 + audioLevel * 0.1) +
+                    (vPosition.x * 0.1);
     
-    gradient += sin(vPosition.y * 12.0 + time * 1.5) * 0.08;
+    // Minimal turbulence
+    gradient += sin(vPosition.y * 8.0 + time * 0.8) * 0.05;
     
     gradient = smoothstep(0.0, 1.0, gradient);
     
     vec3 baseColor = mix(color2, color1, gradient);
     
-    float highlight = pow(noise(vPosition * 10.0 + time), 3.0) * 
-                     (0.2 + audioLevel * 0.4);
+    // Subtle highlights
+    float highlight = pow(noise(vPosition * 6.0 + time), 3.0) * 
+                     (0.1 + audioLevel * 0.2);
     baseColor += vec3(1.0, 0.7, 0.3) * highlight;
     
+    // Stable glow effect
     float glow = isPlaying ? 
-      (1.0 + audioLevel * 0.4) * (0.85 + sin(time * 1.5) * 0.15) : 
-      0.85;
+      (1.0 + audioLevel * 0.2) * (0.9 + sin(time * 0.8) * 0.1) : 
+      0.9;
     
-    float heatDistortion = audioLevel * 0.1;
+    // Minimal heat distortion
+    float heatDistortion = audioLevel * 0.05;
     baseColor += vec3(0.2, 0.1, 0.0) * heatDistortion;
     
-    float brightness = smoothstep(0.7, 1.0, gradient) * 0.2;
+    // Subtle brightness variation
+    float brightness = smoothstep(0.7, 1.0, gradient) * 0.15;
     baseColor += vec3(1.0, 0.8, 0.5) * brightness;
     
-    baseColor *= 1.0 + noise(vPosition * 4.0) * 0.08;
+    baseColor *= 1.0 + noise(vPosition * 3.0) * 0.05;
     
-    gl_FragColor = vec4(baseColor * glow, 0.95);
+    gl_FragColor = vec4(baseColor * glow, 0.97);
   }
 `;
 
@@ -153,16 +161,18 @@ export const SoundReactiveSphere = ({ isPlaying, size = 240, audioElement }: Sou
       frame = requestAnimationFrame(animate);
       
       if (sphereRef.current && materialRef.current) {
-        materialRef.current.uniforms.time.value = performance.now() * 0.0008; 
+        materialRef.current.uniforms.time.value = performance.now() * 0.0004; // Much slower movement
         materialRef.current.uniforms.isPlaying.value = isPlaying;
         materialRef.current.uniforms.audioLevel.value = audioData.average;
 
-        const rotationSpeed = 0.0008 + (audioData.average * 0.001);
+        // Minimal rotation
+        const rotationSpeed = 0.0003 + (audioData.average * 0.0005);
         sphereRef.current.rotation.x += rotationSpeed;
-        sphereRef.current.rotation.y += rotationSpeed * 1.2;
+        sphereRef.current.rotation.y += rotationSpeed;
 
-        const baseScale = 1 + (isPlaying ? Math.sin(Date.now() * 0.001) * 0.08 : 0);
-        const audioScale = 1 + (audioData.average * 0.1);
+        // Very subtle scale changes
+        const baseScale = 1 + (isPlaying ? Math.sin(Date.now() * 0.0008) * 0.03 : 0);
+        const audioScale = 1 + (audioData.average * 0.05);
         const finalScale = baseScale * audioScale;
         sphereRef.current.scale.set(finalScale, finalScale, finalScale);
       }
