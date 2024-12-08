@@ -9,7 +9,7 @@ interface PlaybackButtonProps {
 
 export const PlaybackButton = ({ isPlaying, onClick }: PlaybackButtonProps) => {
   return (
-    <div className="flex justify-center w-full my-8">
+    <div className="flex justify-center w-full mb-8">
       <TooltipRoot>
         <TooltipTrigger asChild>
           <button
