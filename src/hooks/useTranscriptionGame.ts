@@ -8,8 +8,11 @@ export type Transcription = {
 }
 
 export function useTranscriptionGame(transcriptions: Transcription[]) {
+  // Get random initial index
+  const getRandomIndex = () => Math.floor(Math.random() * transcriptions.length);
+  
   // State
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(getRandomIndex());
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(0.75);
   const [userInput, setUserInput] = useState('');
@@ -143,10 +146,14 @@ export function useTranscriptionGame(transcriptions: Transcription[]) {
   };
 
   const handleNext = () => {
-    if (currentIndex < transcriptions.length - 1) {
-      setCurrentIndex(currentIndex + 1);
-      handleReset();
-    }
+    // Get a random index different from the current one
+    let nextIndex;
+    do {
+      nextIndex = Math.floor(Math.random() * transcriptions.length);
+    } while (nextIndex === currentIndex);
+    
+    setCurrentIndex(nextIndex);
+    handleReset();
   };
 
   const handlePrevious = () => {

@@ -1,12 +1,12 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { cn } from '../../lib/utils';
 
 interface TranscriptionAreaProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-  onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
-  showAnswer?: boolean;
-  answerText?: string;
+  onKeyDown: (e: React.KeyboardEvent) => void;
+  showAnswer: boolean;
+  answerText: string;
 }
 
 export const TranscriptionArea = ({
@@ -14,53 +14,33 @@ export const TranscriptionArea = ({
   onChange,
   onKeyDown,
   showAnswer,
-  answerText
+  answerText,
 }: TranscriptionAreaProps) => {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  // Color incorrect characters
-  const getColoredText = () => {
-    if (!answerText || !value) return '';
-    return value.split('').map((char, i) => {
-      const isCorrect = char === answerText[i];
-      return isCorrect ? char : `<span class="text-destructive font-medium">${char}</span>`;
-    }).join('');
-  };
+  const hasError = value && value !== answerText.slice(0, value.length);
 
   return (
     <div className="w-full space-y-4">
-      <div className="relative w-full h-32">
+      <div className="relative w-full h-48">
         <textarea
-          ref={textareaRef}
+          className={cn(
+            "absolute inset-0 w-full h-48 p-4 resize-none",
+            "rounded-lg border",
+            "focus:outline-none",
+            "placeholder:text-muted-foreground",
+            hasError ? "border-destructive" : "border-input"
+          )}
+          placeholder="Press Play and type what you hear..."
           value={value}
           onChange={onChange}
-          placeholder="Type what you hear..."
-          className={cn(
-            "w-full h-full p-4 rounded-lg border border-input",
-            "bg-background text-transparent caret-foreground resize-none",
-            "focus:outline-none focus:ring-2 focus:ring-primary",
-            "font-medium text-base leading-relaxed tracking-wide",
-            "placeholder:text-muted-foreground placeholder:opacity-100"
-          )}
           onKeyDown={onKeyDown}
           spellCheck={false}
-        />
-
-        <div
-          className={cn(
-            "absolute inset-0 p-4 pointer-events-none",
-            "font-medium text-base leading-relaxed tracking-wide",
-            "whitespace-pre-wrap break-words"
-          )}
-          dangerouslySetInnerHTML={{ 
-            __html: value ? getColoredText() : '<span class="text-muted-foreground">Type what you hear...</span>'
-          }}
         />
       </div>
 
       {showAnswer && answerText && (
-        <div className="p-4 rounded-lg bg-secondary/10">
-          <p className="text-sm text-secondary-foreground">{answerText}</p>
+        <div className="p-4 rounded-lg bg-muted">
+          <p className="text-sm text-muted-foreground">Answer:</p>
+          <p className="mt-1 font-medium">{answerText}</p>
         </div>
       )}
     </div>

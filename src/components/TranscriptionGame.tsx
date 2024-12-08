@@ -57,6 +57,19 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
 
   return (
     <TooltipProvider>
+
+              {/* Title */}
+              <div className="text-2xl font-semibold text-center my-8">
+            {currentTranscription.title}
+          </div>
+
+     {/* Play button and auto-pause */}
+     <div className="flex flex-col items-center gap-4">
+            <PlaybackButton isPlaying={isPlaying} onClick={togglePlay} />
+            
+          </div>
+
+
       <div className="max-w-2xl mx-auto pt-2 pb-6 px-6 space-y-8">
         <div className="flex flex-col items-center space-y-6">
           {/* Audio element */}
@@ -66,34 +79,29 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
             onEnded={() => setIsPlaying(false)}
           />
           
-          {/* Main controls */}
-          <div className="flex flex-col items-center gap-4">
-            <PlaybackButton isPlaying={isPlaying} onClick={togglePlay} />
-            <AutoPauseControl checked={autoPause} onCheckedChange={setAutoPause} />
-          </div>
 
-          {/* Title */}
-          <div className="text-2xl font-semibold text-center">
-            {currentTranscription.title}
-          </div>
 
-          {/* Progress bar */}
-          <div className="w-full max-w-xl mx-auto">
-            <ProgressBar 
-              progress={progress} 
-              duration={duration} 
-              currentTime={currentTime} 
-            />
-          </div>
-
-          {/* Time and speed controls */}
-          <div className="w-full flex justify-center">
-            <div className="flex items-center justify-between">
+          {/* Controls row */}
+          <div className="w-full grid grid-cols-[auto_1fr_auto] items-center gap-4">
+            {/* Left controls */}
+            <div className="flex items-center gap-2">
               <TimeControls onRewind={handleRewind} />
-              <SpeedControl speed={playbackRate} onToggle={toggleSpeed} />
             </div>
+
+            {/* Center: Progress bar */}
+            <div className="w-full">
+              <ProgressBar 
+                progress={progress} 
+                duration={duration} 
+                currentTime={currentTime} 
+              />
+            </div>
+
+            {/* Right controls */}
+            
           </div>
 
+         
           {/* Transcription area */}
           <TranscriptionArea
             value={userInput}
@@ -114,8 +122,17 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
             currentIndex={currentIndex}
             totalItems={totalItems}
           />
+
+<div className="flex items-center gap-2">
+<AutoPauseControl checked={autoPause} onCheckedChange={setAutoPause} />
+              <SpeedControl speed={playbackRate} onToggle={toggleSpeed} />
+            </div>
+
+
         </div>
       </div>
+
+      
     </TooltipProvider>
   );
 }
