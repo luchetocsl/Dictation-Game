@@ -69,7 +69,7 @@ export function TranscriptionGame({ transcriptions }: TranscriptionGameProps) {
 					</div>
 					<audio
 						ref={audioRef}
-						src={currentTranscription.audioPath}
+						src={`${import.meta.env.BASE_URL}${currentTranscription.audioPath.replace(/^\//, "")}`}
 						onEnded={() => setIsPlaying(false)}
 					/>
 					<div className='w-full grid grid-cols-[auto_1fr_auto] items-center gap-4'>
